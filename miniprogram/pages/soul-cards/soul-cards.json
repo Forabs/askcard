@@ -1,0 +1,9 @@
+{
+    "navigationBarTitleText": "问牌",
+    "navigationBarBackgroundColor": "#0F172A",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#09090b",
+    "backgroundColorTop": "#0F172A",
+    "backgroundColorBottom": "#09090b",
+    "usingComponents": {}
+}

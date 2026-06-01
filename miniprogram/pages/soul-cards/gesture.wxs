@@ -1,0 +1,115 @@
+var lastVibrateTime = 0;
+var currentTouchIndex = -1;
+var isMoving = false;
+
+function handleTouchStart(event, ownerInstance) {
+    isMoving = false;
+}
+
+function handleTouchMove(event, ownerInstance) {
+    // Clear existing selection on first move
+    if (!isMoving) {
+        ownerInstance.callMethod('clearSelection');
+        isMoving = true;
+    }
+
+    var touch = event.touches[0];
+    var clientX = touch.clientX;
+    var clientY = touch.clientY;
+    
+    // Get window info from dataset
+    var dataset = event.currentTarget.dataset;
+    var windowWidth = dataset.windowWidth;
+    var windowHeight = dataset.windowHeight;
+
+    // Circular hit testing logic
+    var centerX = windowWidth / 2;
+    // The container is centered vertically on screen now. 
+    // But clientY is absolute. We need the container's center Y.
+    // Assuming container is at 50% top.
+    var centerY = windowHeight / 2;
+    
+    var dx = clientX - centerX;
+    var dy = clientY - centerY;
+    
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var index = -1;
+
+    // Check if touch is near the ring (radius approx 130px / 260rpx)
+    // Allow some buffer: 80px to 220px
+    if (dist > 80 && dist < 220) {
+        // Calculate angle
+        // atan2 returns -PI to PI. 0 is Right (0°). PI/2 is Down (90°).
+        var angle = Math.atan2(dy, dx); // radians
+        var deg = angle * 180 / Math.PI; // degrees (-180 to 180)
+        
+        // Convert to 0-360
+        if (deg < 0) deg += 360;
+        
+        // Our cards are distributed from 135° to 405° (= 45°)
+        // If touch angle is in the gap (45° to 135°), ignore it
+        if ((deg >= 45 && deg < 135)) {
+            // In the gap, no card
+            index = -1;
+        } else {
+            // Map the angle to card index (0-49)
+            // Cards: 135° -> index 0, 405° (=45°) -> index 49
+            var cardAngle = deg;
+            if (cardAngle < 135) cardAngle += 360; // Wrap 45° to 405°
+            
+            // cardAngle is now 135° to 405° (270° range)
+            var offsetFromStart = cardAngle - 135;
+            var degreesPerCard = 270 / 49; // 5.51° per gap between cards
+            index = Math.round(offsetFromStart / degreesPerCard);
+            
+            if (index < 0) index = 0;
+            if (index > 49) index = 49;
+        }
+    }
+
+    // Only update if the index has changed
+    if (index !== currentTouchIndex) {
+        currentTouchIndex = index;
+        
+        var cards = ownerInstance.selectAllComponents('.card-wrapper');
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            
+            // If this card is the one being touched
+            if (i === index) {
+                // Add the 'touch-active' class for the subtle hover effect
+                if (!card.hasClass('touch-active')) {
+                    card.addClass('touch-active');
+                }
+            } else {
+                // Remove 'touch-active' from others
+                card.removeClass('touch-active');
+            }
+        }
+        
+        // Trigger vibration if a valid card is touched
+        if (index !== -1) {
+             ownerInstance.callMethod('vibrate');
+        }
+    }
+}
+
+function handleTouchEnd(event, ownerInstance) {
+    // If we have a valid card selected via touch, notify the logic layer
+    if (currentTouchIndex !== -1) {
+        ownerInstance.callMethod('onCardSlideSelect', { index: currentTouchIndex });
+    }
+
+    // Reset the hover state when the finger is lifted
+    var cards = ownerInstance.selectAllComponents('.card-wrapper');
+    for (var i = 0; i < cards.length; i++) {
+        cards[i].removeClass('touch-active');
+    }
+    currentTouchIndex = -1;
+}
+
+module.exports = {
+    handleTouchStart: handleTouchStart,
+    handleTouchMove: handleTouchMove,
+    handleTouchEnd: handleTouchEnd
+};

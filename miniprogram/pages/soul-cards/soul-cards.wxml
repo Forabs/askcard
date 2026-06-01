@@ -1,0 +1,130 @@
+<view class="container cosmic-bg">
+  <!-- Dust Particles -->
+  <view class="dust" style="left: 10%; animation-delay: 0s;"></view>
+  <view class="dust" style="left: 30%; animation-delay: 2s;"></view>
+  <view class="dust" style="left: 70%; animation-delay: 4s;"></view>
+  <view class="dust" style="left: 90%; animation-delay: 1s;"></view>
+
+  <!-- Background Glow -->
+  <view class="bg-glow"></view>
+
+  <!-- Meteor Shower -->
+  <view class="meteor-shower">
+    <view class="meteor"></view>
+    <view class="meteor"></view>
+    <view class="meteor"></view>
+    <view class="meteor"></view>
+  </view>
+
+  <!-- 环境变暗遮罩 - 聚光灯效果 -->
+  <view class="dimming-overlay {{isDimming ? 'active' : ''}}"></view>
+
+  <!-- Header -->
+  <view class="header animate-float">
+    <view class="moon-icon-wrapper">
+      <text class="moon-icon">☾</text>
+    </view>
+    <view class="title">问牌</view>
+    <view class="question-hint">
+      <text class="hint-text {{isTextFading ? 'blur-out' : 'blur-in'}}">{{currentQuestion}}</text>
+    </view>
+  </view>
+
+<wxs module="gesture" src="./gesture.wxs"></wxs>
+
+  <!-- Hand of Cards -->
+  <view class="hand-container {{showResult ? 'hidden' : ''}} {{isRevealing ? 'ritual-active' : ''}}"
+        bindtouchstart="{{gesture.handleTouchStart}}"
+        bindtouchmove="{{gesture.handleTouchMove}}"
+        bindtouchend="{{gesture.handleTouchEnd}}"
+        data-window-width="{{windowWidth}}"
+        data-window-height="{{windowHeight}}">
+    
+    <!-- Energy Vortex (shows during ritual) -->
+    <view class="energy-vortex" wx:if="{{isRevealing}}">
+      <view class="vortex-ring ring-1"></view>
+      <view class="vortex-ring ring-2"></view>
+      <view class="vortex-ring ring-3"></view>
+    </view>
+
+    <view class="hand">
+      <view wx:for="{{cards}}" wx:key="index" 
+            class="card-wrapper {{selectedCard === index ? 'selected' : ''}} {{isRevealing && selectedCard !== index ? 'fade-out' : ''}} {{isRevealing && selectedCard === index ? 'ritual-card' : ''}}"
+            style="--r: {{item.r}}deg; --x: {{item.x}}rpx; --y: {{item.y}}rpx; animation-delay: {{item.delay}}s; z-index: {{index}};"
+            bindtap="onCardTap"
+            data-index="{{index}}"
+            >
+        <view class="card-back">
+          <view class="card-pattern"></view>
+          <text class="card-icon">{{item.icon}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Reveal Button (shows after card selection) -->
+  <view class="reveal-button-container" wx:if="{{selectedCard !== -1 && !showResult && !isRevealing}}">
+    <button class="reveal-button" hover-class="reveal-button-hover" bindtap="onReveal">
+      <text class="reveal-button-text">开启</text>
+    </button>
+  </view>
+
+  <!-- Screen Flash Overlay -->
+  <view class="screen-flash {{showFlash ? 'active' : ''}}"></view>
+
+  <!-- Bottom Hint (shows when no card selected) -->
+  <view class="bottom-hint" wx:if="{{selectedCard === -1 && !showResult}}">For abs</view>
+
+  <!-- Result Overlay -->
+  <view class="result-overlay {{showResult ? 'visible' : ''}}" bindtap="onCloseResult">
+    
+    <!-- God Ray Background -->
+    <view class="god-ray"></view>
+    
+    <!-- Floating Particles -->
+    <view class="particles">
+      <view class="particle p1"></view>
+      <view class="particle p2"></view>
+      <view class="particle p3"></view>
+      <view class="particle p4"></view>
+      <view class="particle p5"></view>
+    </view>
+
+    <!-- Result Header -->
+    <view class="result-header" wx:if="{{showResult}}">
+      <text class="result-header-text">THE ANSWER</text>
+    </view>
+
+    <!-- 3D Card Scene - 只在showResult时渲染 -->
+    <view class="card-scene {{isFlipped ? 'flipped' : ''}}" catchtap="true" wx:if="{{showResult}}">
+      <view class="card-inner">
+        <!-- Back Face -->
+        <view class="card-face card-back-face">
+          <view class="card-pattern"></view>
+          <text class="card-icon-large">☾</text>
+        </view>
+
+        <!-- Front Face (Result) -->
+        <view class="card-face card-front-face">
+          <view class="texture-overlay"></view>
+          <view class="inner-frame">
+            <!-- Top Decoration -->
+            <text class="moon-icon-small">☾</text>
+            
+            <!-- Answer Text (Vertical Layout) -->
+            <view class="result-text-container">
+              <text class="result-text">{{resultDesc}}</text>
+            </view>
+
+            <!-- Bottom Decoration -->
+            <text class="star-icon-small animate-spin-slow">✦</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Light Reveal Effect -->
+    <view class="bg-light-reveal" wx:if="{{isFlipped}}"></view>
+
+  </view>
+</view>
